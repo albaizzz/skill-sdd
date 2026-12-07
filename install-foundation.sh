@@ -92,5 +92,5 @@ echo "- Docs:   specs.md, AGENTS.md, CLAUDE.md, .github/copilot-instructions.md"
 echo
 echo "Next:"
 echo "1. Start or reload your agent so it discovers the installed skills."
-echo "2. Run foundation-gate, then sdd-specify, then sdd-task."
+echo "2. Run sdd-foundation-gate, then sdd-specify, then sdd-task."
 echo "3. Review any existing AGENTS.md/CLAUDE.md kept by the installer for stale SDD instructions."

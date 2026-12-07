@@ -14,12 +14,13 @@ SDD SKILL GitHub repository
         ▼
 Target repository + AI coding agent
         │
-        ├── foundation-gate: reads project context and maintains foundation docs
-        ├── sdd-specify: human authors the 13-point spec; AI validates and adds a separate
-        │                "AI Agent Advisor" appendix; human approves
-        ├── sdd-task: human authors task plan; AI validates it against the approved spec;
-        │             human approves the plan
-        └── AI executes approved tasks in the target repository and verifies their DoD
+        ├── sdd-foundation-gate: Codebase Discovery + AI-Friendly Foundation Suite
+        │                        (PRD, ARCHITECTURE, DESIGN_SYSTEM, README, AGENTS, CLAUDE, copilot-instructions)
+        ├── sdd-specify: Jira Story/Parent Ticket — human supplies Intake + authors Points 1–5;
+        │                AI analyzes codebase & drafts Points 6–11 [AI-Suggested — Verify]; human decides 6a/6b/10/11 & approves
+        ├── sdd-task: Jira Sub-task plan — AI proposes ordered sub-tasks [AI-Suggested — Verify] from approved spec
+        │             (or validates human-authored plan); human verifies & approves
+        └── AI executes approved sub-tasks one at a time in the target repository and verifies DoD
 
 Optional for frontend work:
 Target repository Figma design ── Figma MCP ── AI coding agent
@@ -30,10 +31,14 @@ Target repository Figma design ── Figma MCP ── AI coding agent
 ```text
 .
 ├── skills/
-│   ├── foundation-gate/       # Project context gate
 │   ├── sdd/                   # Workflow router
-│   ├── sdd-specify/           # Human-authored 13-point spec validation
-│   ├── sdd-task/              # Human-authored task-plan validation
+│   ├── sdd-foundation-gate/   # AI-Friendly Foundation Suite & Codebase Discovery gate
+│   │   └── templates/         # PRD, ARCHITECTURE, DESIGN_SYSTEM, README, AGENTS, CLAUDE, copilot-instructions
+│   ├── sdd-specify/           # Hybrid 13-point spec (Jira Story/Parent Ticket)
+│   │   ├── references/        # Quality rubric, Good vs. Bad examples, spec-type guide
+│   │   └── templates/         # 13-point SPEC.md template
+│   ├── sdd-task/              # Hybrid Jira Sub-task breakdown & validation
+│   ├── foundation-gate/       # Legacy alias for sdd-foundation-gate
 │   └── spec-writer/           # Legacy alias for sdd-specify
 ├── .agents/skills/            # Codex and GitHub Copilot skill path
 ├── .claude/skills/            # Claude Code skills
@@ -53,11 +58,11 @@ Target repository Figma design ── Figma MCP ── AI coding agent
 ## 3. Request Lifecycle (Data Flow)
 
 1. A developer installs the skills into a target repository or loads the plugin in a supported AI agent.
-2. `foundation-gate` checks and creates project context documents before feature work.
-3. A developer or product owner authors the feature specification through `sdd-specify`. AI validates completeness and puts any recommendations in a separate, clearly labeled `AI Agent Advisor` appendix; it does not edit the human-authored 13 points.
-4. A human approver approves the specification.
-5. A human authors the task plan. `sdd-task` validates that plan against the approved specification.
-6. A human approves the task plan. The AI executes approved tasks in dependency order and verifies each task against its Definition of Done.
+2. `sdd-foundation-gate` runs Codebase Discovery and verifies or creates the AI-Friendly Foundation Suite (`PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` [if UI], `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`) before feature work.
+3. A developer or product owner runs `sdd-specify`, provides Intake (Ticket ID, name, type, priority), and authors **Points 1–5**. AI validates Points 1–5 without editing them, then analyzes the codebase and drafts **Points 6–11** tagged `[AI-Suggested — Verify]` with human decision prompts for Points 6a, 6b, 10, and 11.
+4. A human verifies all suggestions, removes `[AI-Suggested — Verify]`, finalizes decisions, and approves the specification.
+5. `sdd-task` proposes an ordered `[AI-Suggested — Verify]` task plan in `docs/tasks/<ticket-id>.md` from the approved spec (or validates a human-authored plan read-only).
+6. A human reviews, removes `[AI-Suggested — Verify]`, and approves the task plan. The AI executes approved tasks one at a time in dependency order and verifies each task against its Definition of Done.
 7. For frontend work, the agent may read the target project's Figma design through Figma MCP.
 
 ## 4. Components & Communication
@@ -100,7 +105,7 @@ Target repository Figma design ── Figma MCP ── AI coding agent
 
 ## 9. Key Decisions
 
-- Human authorship is preserved for the 13-point specification and task plan.
-- AI recommendations stay in a separate `AI Agent Advisor` appendix; the AI does not edit the user's specification sections.
-- Human approval is required for the specification and task plan before implementation.
+- Human authorship is strictly preserved for Intake (Ticket ID) and Points 1–5 (business requirements, goals, scope boundaries, constraints, and acceptance criteria).
+- AI accelerates technical analysis by drafting Points 6–11 and task breakdowns from codebase reads, always tagged `[AI-Suggested — Verify]` until verified by a human.
+- Decisions in Points 6a, 6b, 10, and 11 plus final approval of both spec and task plan belong exclusively to humans.
 - SDD SKILL stays framework- and database-agnostic; target-project architecture governs implementation details.

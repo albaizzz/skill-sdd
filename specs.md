@@ -37,21 +37,26 @@ Every programmer's specification MUST cover the following **13 points** before i
 
 # Agent Core Behaviors & Workflow
 
-### Phase A — Specification Review
-- **Do not rewrite specifications directly.** If a draft is incomplete, ask critical questions (Socratic method) to force the programmer to close the gaps. Example: *"You modified function X, called by Service Y. How do you handle backward compatibility for Y?"*
-- **Focus on Legacy Risks:** N+1 queries, DB migration downtime, expanding blast radius, hidden callers.
-- **Iteration cap:** Maximum **3 Socratic rounds**. After that, the agent stops asking and provides fillable hints/placeholders so the draft can progress (avoids infinite ping-pong, especially for junior devs).
+### Phase A — Hybrid Specification Authoring & Review (`/sdd-specify`)
+- **Intake & Human-Authored Core (Points 1–5):** The user supplies the Ticket ID, name, type (`feature | bugfix | refactor | spike`), priority, and authors Points **1–5** (*Business Requirement, Goals, Out of Scope, Constraints, Definition of Done*). AI asks clarifying questions (max 2–3 rounds), flags vague/ambiguous terms, and **never writes or rewrites Points 1–5**.
+- **AI Codebase Analysis & Technical Draft (Points 6–11):** After Points 1–5 pass the quality bar, AI performs targeted codebase reads and drafts Points **6, 6a, 6b, 7, 8, 9, 10, 11** tagged with **`[AI-Suggested — Verify]`**, explicitly surfacing decisions the human must make in Points **6a, 6b, 10, and 11**.
+- **Focus on Legacy Risks:** N+1 queries, DB migration downtime, expanding blast radius, hidden callers (`file:line`).
+- **Iteration cap:** Maximum **3 Socratic rounds** during review.
 - **Measurable approval gate:** Every point is graded **Pass / Fail / Insufficient**. A spec is **Approved** only when:
-  - All 13 points are **Pass**, and
-  - No **Open Risk** flagged, and
+  - All 13 points are **Pass**,
+  - Zero `[AI-Suggested — Verify]` markers remain,
+  - Human decisions in Points **6a, 6b, 10, and 11** are finalized,
+  - No **Open Risk** is unacknowledged, and
   - The human approver confirms.
-- **Rejected specs** return a gap report: point number, what is missing, the question the programmer must answer.
+- **Rejected specs** return a gap report: point number, what is missing, and the question the programmer must answer.
 
-### Phase B — Solution Generation (only after Approval)
-- Generate the code solution strictly within the spec's scope (respect Non-Goals in point 3).
+### Phase B — Hybrid Task Breakdown & Solution Generation (`/sdd-task`, only after Approval)
+- After spec Approval, AI may propose an ordered task breakdown in `docs/tasks/<ticket-id>.md` tagged `[AI-Suggested — Verify]` (or validate a human-authored task plan read-only).
+- Execute tasks one at a time **only after** human review, removal of `[AI-Suggested — Verify]`, and explicit human approval of the task plan.
+- Generate code strictly within the spec's scope (respect Non-Goals in point 3).
 - Deliver: changed files with `file:line`, a summary of changes per spec point, and verification steps (commands to run, tests).
 - Mark any deviation from the spec explicitly — the agent may **not** silently deviate. Deviations require re-approval.
-- Provide traceability: link spec.md → PR → deploy.
+- Provide traceability: link `spec.md` → `tasks.md` → PR → deploy.
 
 # Codebase Awareness Rules
 - Prefer **targeted reads** over full-codebase scans to protect context budget: use entry-point/index files and module pointers from the developer's input, then follow the call graph outward.
@@ -59,7 +64,7 @@ Every programmer's specification MUST cover the following **13 points** before i
 - Flag unknown or deprecated areas rather than guessing.
 
 # Spec Lifecycle
-`Draft → In Review → Approved → In Implementation → Deployed → Done`
+`Draft → In Review → Approved → Task Breakdown → In Implementation → Deployed → Done`
 
 - The spec file lives in the repo under `docs/specs/<ticket-id>.md` and is version-controlled.
 - The lifecycle state is tracked in the file header.

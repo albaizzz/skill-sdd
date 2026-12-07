@@ -1,106 +1,150 @@
 ---
 name: sdd-specify
 description: >
-  Guides developers and product owners to author a complete 13-point feature specification.
-  The AI asks questions and validates the human-authored spec but never writes or edits its 13 points.
-  Use for specification authoring and review after foundation-gate passes.
+  Guides developers and product owners through a Hybrid 13-point feature specification
+  (docs/specs/<ticket-id>.md). The user defines Ticket ID and authors Points 1-5
+  (Business Requirement, Goals, Out of Scope, Constraints, Definition of Done).
+  AI validates Points 1-5, analyzes the codebase, and drafts [AI-Suggested — Verify]
+  proposals for technical Points 6-11 for human verification and approval before sdd-task.
 ---
 
 # SKILL: sdd-specify
 
 ## Core Purpose
-Help developers and product owners author precise, testable feature specifications. **The human owns and writes the 13-point spec.** The AI guides the author, checks completeness, reports gaps, and may add only a separate `AI Agent Advisor` appendix. This skill does not approve specs, author task plans, or implement code.
+Make human-owned specifications practical without sacrificing technical rigor.
+
+- **Human owns Intake + Points 1–5 (Business & Scope Core):** The developer or product owner decides the Ticket ID and authors Points 1–5. AI guides with questions and checks quality/ambiguity, but **never invents, rewrites, or silently edits Points 1–5**.
+- **AI analyzes codebase & drafts Points 6–11 (Technical Spec):** Once Points 1–5 pass the quality bar, AI performs targeted codebase reads and drafts concrete, `file:line`-cited proposals for Points 6–11 tagged with **`[AI-Suggested — Verify]`**.
+- **Human decides & approves:** Decisions in Points **6a, 6b, 10, and 11** require explicit human choice. A spec **cannot be Approved** while any `[AI-Suggested — Verify]` tag or unresolved open decision remains. Only a human approves the spec.
 
 ## Trigger Keywords
-- PRD, DESIGN_SYSTEM, ARCHITECTURE, AGENTS, SDD, specification-driven development
-- foundation docs, gathering requirements, new feature, draft spec, spec review, feature ticket, task breakdown, task planning
+- `/sdd-specify`, `sdd-specify`, `spec-writer`, `new feature`, `draft spec`, `tulis spec`, `buat spec`, `spec review`, `13 points`
 
-## The SDD Lifecycle
+## The Hybrid SDD Lifecycle
+```text
+Foundation Gate → Intake → Human-Authored Core (Points 1–5)
+  → AI Codebase Analysis & Draft (Points 6–11 [AI-Suggested — Verify])
+  → Human Verification & Approval → Hybrid Task Breakdown (/sdd-task)
+  → Human Task Approval → AI Implementation → Verification → Done
 ```
-Foundation Gate → Requirements → 13-Point Spec → Review → Human Approval → Task Breakdown → Implementation → Verification → Done
-```
 
-## PHASE 0 — Foundation Gate
+---
 
-Run the `foundation-gate` skill first. Do not start Phase 1 until it reports PASS.
+## PHASE 0 — Foundation Gate (Prerequisite)
+Run the Foundation Audit from `sdd-foundation-gate` first (`PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` [or `N/A — no UI`], `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`).
+- **PASS** → proceed to Phase 1.
+- **BLOCK** → stop immediately. Say: *"Spec authoring is blocked. Run `sdd-foundation-gate` first."* List the missing or empty files.
 
-## PHASE 1 — Feature Requirements (Input Contract)
-The developer supplies:
-1. **Feature/Ticket Description** — what is being built and why.
-2. **Affected Area (optional)** — module/service/endpoint names they suspect are involved.
-3. **Priority** — P0/P1/P2 and any deadline.
-4. **Existing Draft Spec (optional)** — a prior draft the agent should critique rather than start from scratch.
+---
 
-If the description is too vague to start, ask up to **3 targeted clarifying questions**. Report unresolved items as suggested `assumed — verify` markers; the human decides whether to add them to the spec.
+## PHASE 1 — Intake (User-Defined Jira Story / Parent Ticket)
+`sdd-specify` operates at the **Jira Story / Parent Ticket** level and does **not** break down implementation sub-tasks (sub-task breakdown belongs to `/sdd-task` after spec approval).
 
-## PHASE 2 — Draft the 13-Point Spec
-Guide the human to create `docs/specs/<ticket-id>.md` using `templates/SPEC.md`. The human fills and edits all 13 points. The AI may show a blank scaffold if asked, but must not populate, paraphrase, rewrite, or otherwise modify the human-authored sections.
+Ask the user for the following in one concise form (do not invent a Ticket ID or name):
 
-1. **Business Requirement** — context and why this feature is built.
-2. **Goals** — success metrics / expected outcomes.
-3. **Out of Scope (Non-Goals)** — strict boundaries to prevent scope creep.
-4. **Constraints** — system, time, or resource limitations.
-5. **Definition of Done** — checkable pass/fail criteria (not vague).
-6. **Technical Solution** — architecture/flow sketch, API contracts (request/response shape, status codes), new dependencies.
-6a. **Security & Compliance** — authz/authn impact, PII handling, secrets. If N/A, state explicitly *"N/A — no security impact."*
-6b. **Decision Record** — alternatives considered & why rejected.
-7. **Database Impact Changes** — schema changes, indexes, table locks, migration steps + idempotency + downtime window.
-8. **Code Impact** — modules/services/endpoints modified, with `file:line` references. Include blast radius — every caller of modified functions.
-9. **Testing & Regression Strategy** — how existing features stay unbroken; contract tests, smoke/manual regression checklist, sign-off owner.
-10. **Backward Compatibility & Rollback Plan** — trigger criteria for rollback (error rate / p95 / SLA), who decides, partial-failure handling.
-11. **Deployment & Migration Strategy** — feature toggles, release sequence, canary/ramp %, data seeding; **observability signals** validating a healthy deployment.
+1. **Parent Ticket ID (Jira Story / Ticket Key)** — defined by the user (e.g., `ORD-100`, `PAY-088`). Never fabricate one.
+2. **Story / Feature Name** — concise title for `docs/specs/<ticket-id>.md`.
+3. **Spec Type** — `feature | bugfix | refactor | spike`.
+4. **Priority & Deadline** — `P0 | P1 | P2` and target date (or `None`).
+5. **Affected Area (optional)** — suspected modules, services, endpoints, or an existing draft spec path.
 
-## PHASE 3 — Spec Review (Phase A: Devil's Advocate)
-- Read the spec without editing it. Ask critical questions (Socratic method) so the human can close gaps. Example: *"You modified function X, called by Service Y. How do you handle backward compatibility for Y?"*
-- **Focus on legacy risks:** N+1 queries, DB migration downtime, expanding blast radius, hidden callers.
-- **Iteration cap:** max **3 Socratic rounds**. After that, stop asking and provide fillable hints/placeholders so the draft can progress.
-- **Grade every point** `Pass / Fail / Insufficient`.
-- Report the review in chat. The human updates the spec. The AI must not apply the gap report to the file.
-- **Approved** only when: all 13 points **Pass**, no **Open Risk** flagged, AND the human approver confirms.
-- **Rejected** specs return a gap report: point number, what is missing, the question the developer must answer.
+If `docs/specs/<ticket-id>.md` does not exist, offer to scaffold it from `templates/SPEC.md` with only the header filled and blank guided placeholders for Points 1–5. If it already exists, read it first without overwriting human-authored sections.
 
-## PHASE 4 — AI Agent Advisor Appendix
-- Keep the 13-point spec human-authored and unchanged.
-- Only when asked, append a separate `## AI Agent Advisor` section after the spec's existing content. Do not edit, reformat, or remove any preceding text.
-- Label every item as an AI recommendation, include its rationale, and distinguish suggestions from accepted requirements.
-- The human decides whether to incorporate a recommendation by editing the relevant 13-point section.
+---
 
-## PHASE 5 — Human Approval and Handoff
-- Only a human can approve the specification. The AI never sets status to `Approved`.
-- After approval, hand off task-plan authoring and validation to `sdd-task`.
-- Implementation is handled only from a human-approved task plan.
+## PHASE 2 — Human-Authored Core (Points 1–5, Required)
+Walk the user through **Points 1–5** (either in one structured prompt or section-by-section, depending on how complete their initial input is). **AI must never author or overwrite Points 1–5 on the user's behalf.**
 
-## Spec Lifecycle & Traceability
-- `Draft → In Review → Approved → Task Breakdown → In Implementation → Deployed → Done`
-- Tracked in the spec file header under `docs/specs/<ticket-id>.md` (version-controlled).
-- A complete feature delivers: spec.md, task list, implementation PR(s) linking ticket + spec, verification result.
+| Point | Guiding Question | Quality Bar (Pass Criteria) |
+|---|---|---|
+| **1. Business Requirement** | What problem exists today, who feels it, and what is the cost (time, money, risk)? What must the system do (`FR-01`, …)? | Names a concrete user/system and measurable problem/cost. Lists functional requirements with stable IDs (`FR-01`, …). *"Users want it"* fails. |
+| **2. Goals** | How will we know this succeeded, and by how much? | Each goal (`G-01`, …) has a metric, baseline, and measurable target with unit. |
+| **3. Out of Scope (Non-Goals)** | What related or tempting work is explicitly NOT in this ticket? | At least one concrete exclusion to prevent scope creep (empty fails for anything larger than a trivial fix). |
+| **4. Constraints** | What system, timeline, compatibility, regulatory, or NFR limits apply? | Specific limits + numeric NFRs (`NFR-01`, …) with units (e.g., `p95 < 300 ms at 500 rps`, `99.9%`). *"Must be fast"* fails. |
+| **5. Definition of Done** | What observable pass/fail criteria prove this ticket is complete? | Testable pass/fail Acceptance Criteria (`AC-01`, …) in **Given/When/Then** or **EARS** (*When/If/While ... the system shall ...*), tracing back to every `FR` and `NFR`. |
 
-## Process Metrics (to measure SDD effectiveness)
-Track per ticket: **time to spec**, **socratic rounds used**, **rework rate** (PRs rejected for reasons the spec should have caught), **defect leak** (production incidents traceable to a spec gap).
+### Rules for Phase 2
+- **Iteration cap:** Ask at most **2–3 focused follow-up rounds** for Points 1–5. If something remains unknown, suggest recording it in `Open Questions` or `Assumptions` (`assumed — verify`) with an owner and due date.
+- **Ambiguity Check (mandatory before Phase 3):** Flag vague terms unless quantified or defined:
+  `fast`, `cepat`, `secure`, `aman`, `scalable`, `user-friendly`, `soon`, `easy`, `mudah`, `robust`, `appropriate`, `sesuai`, `optimal`, `etc.`, `dll.`, `as needed`, `and/or`.
+  Also flag:
+  - Any `FR` without at least one tracing `AC`.
+  - Missing failure/error outcome for write operations.
+  - Missing empty/null state for list or detail views.
+  - Unowned `Open Questions`.
+- **No silent edits:** Report gaps and suggested clarifications in chat. Let the human confirm or edit Points 1–5 before moving to Phase 3.
+- For Good vs. Bad examples and per-type rules (`feature | bugfix | refactor | spike`), consult `references/quality-rubric.md`.
 
-## Codebase Awareness Rules
-- Prefer **targeted reads** over full-codebase scans to protect context budget: start from entry-point/index files and the developer's module pointers, then follow the call graph outward.
-- **Every claim about the codebase must cite `file:line`.** If a symbol cannot be verified, mark it `assumed — verify`; never invent module/function names.
-- Flag unknown or deprecated areas rather than guessing.
+---
 
-## Rules
-- **Never skip the gate.** Even if the developer says "just gather requirements", check the 4 files first.
-- **Never create foundation docs without interviewing** — empty templates with placeholder text do NOT satisfy the gate.
-- **Never proceed to feature requirements while the gate is blocked.**
-- Never write or modify the human-authored 13 points.
-- Never write or modify the human-authored task plan; hand off to `sdd-task`.
-- Never approve a spec or task plan on behalf of a human.
-- This skill does not implement code.
-- If a file exists but is clearly stale/conflicting with the codebase, flag it to the developer; do not silently rewrite it.
+## PHASE 3 — AI Codebase Analysis & Technical Draft (Points 6–11)
+Run Phase 3 **only after Points 1–5 pass the quality bar** (or unresolved items are explicitly logged in `Open Questions` / `Assumptions` by the user).
 
-## Multi-Agent Support
-This skill works across agent tools. Each tool loads SDD instructions via its own mechanism, all pointing at the same workflow:
+### Step 3.1 — Targeted Codebase Analysis (Read-Only First)
+Protect context budget: start from foundation docs (`ARCHITECTURE.md`, `AGENTS.md`), entry points, route/controller indexes, and the user's module pointers, then trace the call graph outward.
+- Verify every file path, symbol, line number (`file:line`), database schema/migration, existing test suite, and **all callers (blast radius)**.
+- **Never invent** module names, function names, table names, or line numbers. Mark anything unverified as `assumed — verify`.
 
-| Tool | Entry point | Skill location |
-|------|-------------|----------------|
-| OpenCode | `AGENTS.md` | `.opencode/skills/sdd-specify/SKILL.md` |
-| Claude Code | `CLAUDE.md` | `.claude/skills/sdd-specify/SKILL.md` |
-| Codex | `AGENTS.md` | `.agents/skills/sdd-specify/SKILL.md` |
-| GitHub Copilot | `.github/copilot-instructions.md` + `AGENTS.md` | `.agents/skills/sdd-specify/SKILL.md` |
+### Step 3.2 — Draft Points 6–11 with `[AI-Suggested — Verify]`
+Populate Points **6, 6a, 6b, 7, 8, 9, 10, 11** in `docs/specs/<ticket-id>.md` **without modifying Points 1–5**. Every AI-drafted section or row MUST carry the explicit marker **`[AI-Suggested — Verify]`**.
 
-Ensure the generated `AGENTS.md` (foundation doc) always keeps its SDD rules section — that is what makes the gate machine-readable by any agent.
+| Point | What AI Analyzes & Drafts | What Human MUST Decide / Verify |
+|---|---|---|
+| **6. Technical Solution** | Architecture/sequence flow sketch (ASCII or Mermaid), API/interface contracts (request/response shape, error status table), edge cases / state transitions, and any new dependencies with justification. | Verify design matches intent, edge cases, and team conventions. |
+| **6a. Security & Compliance** | Authz/authn observations from code, permission matrix, PII/secret touchpoints, or candidate `N/A — no security impact.` with reason. | **Mandatory human decision:** confirm authz rules, PII/compliance posture, or sign off on `N/A`. |
+| **6b. Decision Record** | Present at least **2 concrete alternatives** (`Option \| Pros \| Cons \| Decision`) for every non-trivial technical choice. | **Mandatory human decision:** choose the winning option and state why alternatives are rejected. |
+| **7. Database Impact Changes** | Tables/columns affected, new indexes, table lock risks, migration/backfill steps, idempotency, downtime estimate (or `N/A` if no DB change). | Confirm schema, lock safety, and acceptable downtime window. |
+| **8. Code Impact** | Verified `file:line` for every modified module/service/endpoint + **blast radius** (every caller with `file:line`). Focus on legacy risks: N+1 queries, hidden callers, tight coupling. | Confirm blast radius and whether affected callers stay backward-compatible. |
+| **9. Testing & Regression Strategy** | Traceability table mapping every `AC` / `FR` → concrete test (unit/contract/e2e + path), plus smoke/manual regression checklist for legacy areas. | Confirm test scope and assign **regression sign-off owner**. |
+| **10. Backward Compatibility & Rollback Plan** | Detect breaking changes for existing clients, propose numeric rollback triggers (error rate / p95 / SLA) and partial-failure handling. | **Mandatory human decision:** confirm numeric rollback threshold and **who decides** rollback. |
+| **11. Deployment & Migration Strategy** | Feature flag proposal, release sequence, canary/ramp plan (`1% → 10% → 100%` + stop conditions), data seeding, and observability signals (logs, metrics, alerts). | **Mandatory human decision:** confirm release order, flag strategy, and rollout owner. |
+
+After writing the `[AI-Suggested — Verify]` draft for Points 6–11, present a concise **Human Decision Checklist** in chat listing:
+1. Every `[AI-Suggested — Verify]` section that needs review.
+2. Specific decisions required from the human in Points **6a, 6b, 10, and 11**.
+3. Any `assumed — verify` items or legacy risks discovered in the codebase.
+
+---
+
+## PHASE 4 — Human Verification, Socratic Review & Approval Gate
+When the user returns after reviewing/editing the spec (or requests a formal review):
+
+1. **Grade all 13 points** (`Pass / Fail / Insufficient`) using `references/quality-rubric.md` and report findings in chat (and optionally record AI-only recommendations in the `## AI Agent Advisor` appendix if requested).
+2. **Socratic Review (Devil's Advocate):** Challenge remaining gaps or legacy risks (max **3 Socratic rounds**).
+3. **Hard Verification Gate — block `Approved` if ANY of the following is true:**
+   - Any `[AI-Suggested — Verify]` marker still remains in Points 6–11.
+   - Any mandatory human decision in Points **6a, 6b, 10, or 11** is missing or still marked undecided.
+   - Any of the 13 points is graded `Fail` or `Insufficient`.
+   - Any `<...>` template placeholder remains (except explicitly owned `TBD` items with owner + due date).
+   - Traceability is broken (any `FR` has no `AC`, or any `AC` has no mapped test in Point 9).
+   - Any **Open Risk** is unacknowledged by the human approver.
+4. **Human Approval Only:** Only the human approver may change `Status` to `Approved` and fill `Approved by` + `Date`. AI **never** sets `Status: Approved`.
+
+---
+
+## PHASE 5 — Handoff to `/sdd-task`
+Once the human explicitly approves `docs/specs/<ticket-id>.md`:
+- Confirm the parent story/ticket spec is `Approved` and free of `[AI-Suggested — Verify]` tags.
+- Hand off to **`/sdd-task`** (`skills/sdd-task/SKILL.md`) to break down the approved spec into ordered **Jira Sub-tasks** in `docs/tasks/<ticket-id>.md`.
+- Do not break down Jira Sub-tasks or write implementation code inside `sdd-specify`.
+
+---
+
+## Spec Lifecycle & Metrics
+- **Lifecycle:** `Draft → In Review → Approved → Task Breakdown → In Implementation → Deployed → Done`
+- **Location:** `docs/specs/<ticket-id>.md` (version-controlled).
+- **Process Metrics (optional per ticket):** time to spec, Socratic rounds used, rework rate, defect leak.
+
+## Hard Rules
+- **Never skip `sdd-foundation-gate`.**
+- **Never invent a Ticket ID, symbol, file path, line number, metric, or owner.**
+- **Never author, rewrite, or silently modify Points 1–5** — Points 1–5 belong strictly to the human.
+- **Always tag AI-drafted content in Points 6–11 with `[AI-Suggested — Verify]`** and never remove that tag on the human's behalf unless the human explicitly confirms each verified point.
+- **Never self-approve** a spec or transition its status to `Approved`.
+- **Never implement code** from `sdd-specify`; always hand off to `sdd-task`.
+
+## Reference
+- Spec template: `templates/SPEC.md`
+- Quality rubric, Good vs. Bad examples & spec-type guide: `references/quality-rubric.md`
+- Foundation gate: `sdd-foundation-gate`
+- Task breakdown & validation: `sdd-task`

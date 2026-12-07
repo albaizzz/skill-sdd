@@ -3,10 +3,10 @@
 > Project: `SDD SKILL`
 > Status: `Draft`
 > Owner: `TBD — assumed, verify`
-> Updated: `2026-11-23`
+> Updated: `2026-12-07`
 
 ## 1. Overview
-SDD SKILL is a set of skills and instructions for AI coding agents that helps engineering teams prepare and execute feature work through Specification-Driven Development. The workflow gives project context through `foundation-gate`, guides developers and product owners to author a complete 13-point feature specification with `sdd-specify`, then supports human-authored task plans that AI validates and executes only after approval.
+SDD SKILL is a set of skills and instructions for AI coding agents that helps engineering teams prepare and execute feature work through **Hybrid Specification-Driven Development**. The workflow makes a repository AI-friendly through `sdd-foundation-gate`, guides developers and product owners to own Intake and author **Points 1–5** of the 13-point Jira Story/Parent Ticket specification in `sdd-specify`, lets AI analyze the codebase and draft **Points 6–11** tagged `[AI-Suggested — Verify]` for human verification and decision-making, then supports Hybrid Jira Sub-task breakdown in `sdd-task` where AI may propose ordered sub-tasks for human review and approval before implementation.
 
 ## 2. Problem Statement
 - AI-generated feature specifications can make it harder for developers and product owners to own the requirements and may introduce assumptions they did not approve.
@@ -18,26 +18,26 @@ SDD SKILL is a set of skills and instructions for AI coding agents that helps en
 - Stakeholders: tech leads and engineering teams who review specifications and task plans.
 
 ## 4. Goals & Success Metrics
-- Help developers/programmers, product owners, and tech leads create feature specifications to serve as the source of truth for AI-assisted implementation.
-- Every specification covers all 13 points or marks an unresolved item as `TBD` with an owner.
-- AI does not write or modify the human-authored 13-point specification.
-- Task plans are written by humans, validated by AI against the approved specification, and approved before AI executes them.
+- Help developers/programmers, product owners, and tech leads own business requirements and decisions while reducing manual toil on codebase impact analysis.
+- Every specification covers all 13 points: Points 1–5 authored by humans, Points 6–11 analyzed from the codebase and verified by humans (zero `[AI-Suggested — Verify]` markers left at approval), or unresolved items logged as `TBD` with an owner and due date.
+- AI never invents Ticket IDs or edits human-authored Points 1–5.
+- Task plans in `docs/tasks/<ticket-id>.md` may be proposed by AI from an approved spec (tagged `[AI-Suggested — Verify]`) or written by humans, and are executed only after explicit human approval.
 
 ## 5. Key Features / Functional Areas
-1. `foundation-gate` — create and validate project foundation documents so AI agents can understand the project.
-2. `sdd-specify` — guide a human author through a complete 13-point feature specification and validate its completeness.
-3. `sdd-task` — let humans write a task plan, validate it against the approved specification, and let AI execute only approved tasks.
+1. `sdd-foundation-gate` *(alias: `foundation-gate`)* — runs Codebase Discovery first, then creates and validates the AI-Friendly Foundation Suite (`PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` [optional for non-UI], `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`) so AI agents follow real coding standards and code structure.
+2. `sdd-specify` — collect user-defined Intake + human-authored Points 1–5 (with quality bar & ambiguity check), then run targeted codebase analysis to draft Points 6–11 tagged `[AI-Suggested — Verify]` with human decision prompts for Points 6a, 6b, 10, and 11.
+3. `sdd-task` — propose an ordered `[AI-Suggested — Verify]` task plan from an approved spec (or validate a human-authored plan read-only), and execute approved tasks one at a time.
 4. Cross-platform distribution — install the skills for OpenCode, Codex, GitHub Copilot, and Claude Code.
-5. `AI Agent Advisor` — a clearly labeled appendix outside the 13 required points where AI may provide recommendations without changing the human-authored specification.
+5. `AI Agent Advisor` *(optional)* — a clearly labeled appendix outside the 13 required points for additional non-binding AI recommendations.
 
 ## 6. Non-Goals
-- AI must not author or modify the user's 13-point specification.
-- AI must not author the task plan; it may validate the human-authored plan.
-- AI must not execute tasks before the specification and task plan are approved by a human.
-- The `AI Agent Advisor` appendix is advisory and does not change the approved requirements.
+- AI must not invent Ticket IDs or author/modify the user's Points 1–5.
+- AI must not remove `[AI-Suggested — Verify]` tags without explicit human confirmation.
+- AI must not approve specifications or task plans on behalf of a human.
+- AI must not execute tasks before both the specification and task plan are verified and approved by a human.
 
 ## 7. Constraints
-- Preserve a clear distinction between human-authored requirements and AI-generated advice.
+- Preserve a clear distinction between human-authored core requirements (Points 1–5), AI-suggested technical drafts (`[AI-Suggested — Verify]` in Points 6–11 and task plans), and human-confirmed decisions (Points 6a, 6b, 10, 11).
 - The specification must retain the 13-point structure defined by the project.
 - Human approval is required before task execution.
 - The same skills must remain available through each supported agent's native skill location and shared entry-point instructions.
@@ -50,7 +50,7 @@ SDD SKILL is a set of skills and instructions for AI coding agents that helps en
 
 ## 9. Current State
 - This is an existing SDD skills repository with canonical skills under `skills/` and platform-specific entry points.
-- This PRD defines human-authored specification and task-plan content, with AI validation and execution only after human approval.
+- This PRD defines the Hybrid SDD workflow: human-authored Intake + Points 1–5, AI codebase-analyzed draft Points 6–11 tagged `[AI-Suggested — Verify]`, Hybrid task breakdown via `sdd-task`, and strict human approval gates before execution.
 
 ## 10. Assumptions
 - SDD Agent has no backend or database; the 13-point spec describes database changes for the user's target application.

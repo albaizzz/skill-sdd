@@ -1,7 +1,7 @@
 {
   "name": "sdd",
-  "version": "1.0.0",
-  "description": "Human-authored SDD: foundation gate, 13-point specification validation, task-plan validation, and AI execution after human approval.",
+  "version": "1.1.0",
+  "description": "Hybrid SDD: foundation gate, 13-point spec (human-authored Points 1-5 + AI codebase-analyzed draft Points 6-11), hybrid task breakdown, and AI execution after human approval.",
   "author": {
     "name": "albaizzz",
     "url": "https://github.com/albaizzz"

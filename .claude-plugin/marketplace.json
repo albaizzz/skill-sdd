@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "sdd-skill",
-  "description": "Human-authored Specification-Driven Development skills for AI coding agents.",
+  "description": "Hybrid Specification-Driven Development skills for AI coding agents: human-owned business/scope core (Points 1-5), AI codebase-analyzed technical draft (Points 6-11), and human-approved task execution.",
   "owner": {
     "name": "albaizzz",
     "url": "https://github.com/albaizzz"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "sdd",
-      "description": "Human-authored 13-point specs and task plans, validated by AI before approved task execution.",
+      "description": "Hybrid 13-point specs (human Points 1-5, AI-analyzed draft Points 6-11) and hybrid task plans with strict human approval gates.",
       "source": "./",
       "category": "productivity"
     }

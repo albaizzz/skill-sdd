@@ -1,28 +1,28 @@
 # SDD SKILL
 
-Toolkit for Specification-Driven Development across AI coding agents. **People author the feature specification and task plan; AI validates them and implements only approved tasks.**
+Toolkit for **Hybrid Specification-Driven Development** across AI coding agents. **People own business requirements, scope, and key decisions (Points 1–5 + approvals); AI analyzes the codebase to draft technical impact (Points 6–11) and task breakdowns tagged `[AI-Suggested — Verify]`, then implements only approved tasks.**
 
 ## Alur kerja
 
 ```text
-foundation-gate
-  → human authors 13-point spec with sdd-specify
-  → AI validates and reports gaps
-  → human approves spec
-  → human authors task plan
-  → sdd-task validates the plan
-  → human approves task plan
-  → AI executes approved tasks, one at a time
-  → verification against the spec and task DoD
+sdd-foundation-gate
+  → Intake (/sdd-specify): user tentukan Parent Ticket ID, nama, tipe, prioritas
+  → Human authors Points 1–5 (Business Req, Goals, Out of Scope, Constraints, DoD)
+  → AI validates Points 1–5 (quality bar & ambiguity check, tanpa mengubah teks user)
+  → AI analyzes codebase & drafts Points 6–11 bertanda [AI-Suggested — Verify]
+  → Human verifies, memutuskan Poin 6a/6b/10/11, hapus tag, & approves spec
+  → Hybrid Jira Sub-task breakdown (/sdd-task): AI boleh suggest docs/tasks/<ticket-id>.md [AI-Suggested — Verify]
+  → Human reviews, edits, & approves sub-task plan
+  → AI executes approved sub-tasks one at a time & verifies DoD
 ```
 
 | Skill | Tanggung jawab |
 |---|---|
-| `foundation-gate` | Memastikan `PRD.md`, `DESIGN_SYSTEM.md`, `ARCHITECTURE.md`, dan `AGENTS.md` memberi AI konteks proyek. |
-| `sdd-specify` | Memandu manusia menulis spec 13 poin. AI hanya memeriksa kelengkapan dan melaporkan gap; tidak menulis atau mengubah 13 poin. |
-| `sdd-task` | Manusia menulis `docs/tasks/<ticket-id>.md`; AI memvalidasi task terhadap spec yang disetujui, tanpa mengubah dokumen. |
+| `sdd-foundation-gate` | Membuat repo menjadi **AI-friendly** sebelum kerja fitur: menjalankan *Codebase Discovery* dulu lalu memastikan/membuat `PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` *(opsional untuk non-UI)*, `README.md`, `AGENTS.md` (standar kode & struktur kode kanonik), serta pointer tipis `CLAUDE.md` & `.github/copilot-instructions.md`. |
+| `sdd-specify` | Level **Jira Story / Parent Ticket** (`docs/specs/<ticket-id>.md`, belum memecah sub-task). Memandu user mengisi Intake + menulis sendiri **Poin 1–5**, lalu AI menganalisa codebase untuk menyusun draft **Poin 6–11** bertanda `[AI-Suggested — Verify]` lengkap dengan rubrik kualitas & pertanyaan keputusan (6a, 6b, 10, 11). |
+| `sdd-task` | Level **Jira Sub-task** (`docs/tasks/<ticket-id>.md`). Setelah spec parent `Approved`, AI boleh memecah spec menjadi daftar Jira Sub-task (`ST1`, `ST2`, … dengan `Jira Sub-task Key` atau `TBD`, `Layer`, `Owner`, `DoD`) bertanda `[AI-Suggested — Verify]` atau memvalidasi plan tulisan manusia secara read-only. Eksekusi berjalan hanya setelah human approval. |
 
-AI boleh menambahkan appendix terpisah **AI Agent Advisor** pada spec jika diminta. Appendix berisi rekomendasi non-binding dan tidak mengubah isi 13 poin. Hanya manusia yang menyetujui spec dan task plan.
+Spec dan task plan **tidak boleh berstatus `Approved`** selama masih ada penanda `[AI-Suggested — Verify]` yang belum diverifikasi manusia. Hanya manusia yang menyetujui spec dan task plan.
 
 ## Install
 
@@ -78,36 +78,44 @@ Installer menyalin skills ke `.agents/skills/` (Codex dan GitHub Copilot), `.ope
 
 ## Mulai menggunakan
 
-1. Jalankan `foundation-gate` untuk memeriksa dokumen konteks proyek. Jika ada yang kurang, jawab wawancara agar dokumen foundation dapat dilengkapi.
-2. Buat spec di `docs/specs/<ticket-id>.md`. Gunakan `sdd-specify` untuk menjawab pertanyaan per bagian dan memeriksa gap; tulis sendiri seluruh isi 13 poin.
-3. Minta `sdd-specify` memvalidasi spec. Perbaiki sendiri gap yang dilaporkan, lalu minta persetujuan manusia.
-4. Setelah spec disetujui, tulis task plan di `docs/tasks/<ticket-id>.md` menggunakan `TASKS.md` di folder `sdd-task/templates/` pada lokasi skill platform yang terpasang.
-5. Gunakan `sdd-task` untuk memvalidasi task plan terhadap spec. Perbaiki sendiri gap-nya dan minta persetujuan manusia.
-6. Minta AI mengerjakan task tertentu dari task plan yang sudah disetujui. AI mengerjakan berurutan dan memverifikasi DoD setiap task.
+1. Jalankan `sdd-foundation-gate` untuk membuat repo AI-friendly (Codebase Discovery + verifikasi/pembuatan `PRD.md`, `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` jika UI, `README.md`, `AGENTS.md`, `CLAUDE.md`, dan `.github/copilot-instructions.md`).
+2. Jalankan `sdd-specify`. Isi **Intake** (Ticket ID pilihan Anda, nama fitur, tipe `feature|bugfix|refactor|spike`, prioritas) lalu tulis sendiri **Poin 1–5** (*Business Requirement, Goals, Out of Scope, Constraints, Definition of Done*).
+3. Setelah Poin 1–5 lolos *quality bar* & cek ambiguitas, AI akan menganalisa codebase dan menyusun draft **Poin 6–11** bertanda `[AI-Suggested — Verify]` beserta pertanyaan keputusan untuk Poin **6a, 6b, 10, dan 11**.
+4. Review seluruh saran AI di `docs/specs/<ticket-id>.md`, isi keputusan pada Poin 6a/6b/10/11, hapus penanda `[AI-Suggested — Verify]`, lalu ubah status ke `Approved`.
+5. Jalankan `sdd-task` untuk menghasilkan usulan breakdown task di `docs/tasks/<ticket-id>.md` (bertanda `[AI-Suggested — Verify]`) — atau tulis sendiri lalu minta `sdd-task` memvalidasinya.
+6. Review, edit bila perlu, hapus penanda `[AI-Suggested — Verify]`, lalu setujui task plan (`Approved`).
+7. Minta AI mengerjakan task satu per satu dari task plan yang sudah disetujui dan memverifikasi DoD setiap task.
 
 Contoh prompt:
 
 ```text
-Gunakan foundation-gate untuk memeriksa konteks proyek ini.
+Gunakan sdd-foundation-gate untuk memeriksa konteks dan standar kode proyek ini.
 
-Saya menulis spec di docs/specs/ORD-142.md. Gunakan sdd-specify untuk
-memvalidasi kelengkapan dan melaporkan gap. Jangan ubah 13 poin saya.
+Gunakan sdd-specify untuk membuat spec Jira Story baru. Parent Ticket ID saya ORD-100,
+tipe feature, priority P1. Pandu saya mengisi Poin 1-5 dulu, lalu analisa
+codebase untuk memberi saran Poin 6-11.
 
-Saya menulis task plan di docs/tasks/ORD-142.md. Gunakan sdd-task untuk
-memvalidasinya terhadap spec yang sudah disetujui. Jangan ubah task plan.
+Spec docs/specs/ORD-100.md sudah saya review, semua [AI-Suggested — Verify]
+sudah dihapus, dan statusnya Approved. Gunakan sdd-task untuk memecahnya menjadi
+usulan Jira Sub-task di docs/tasks/ORD-100.md.
 
-Jalankan T1 dari task plan yang sudah disetujui dan verifikasi DoD-nya.
+Sub-task plan docs/tasks/ORD-100.md sudah saya review dan Approved.
+Jalankan ST1 dan verifikasi DoD-nya.
 ```
 
 ## Struktur repository
 
 ```text
 skills/
-├── foundation-gate/
 ├── sdd/
+├── sdd-foundation-gate/
+│   └── templates/
 ├── sdd-specify/
+│   ├── references/quality-rubric.md
+│   └── templates/SPEC.md
 ├── sdd-task/
 │   └── templates/TASKS.md
+├── foundation-gate/ (legacy alias)
 └── spec-writer/ (legacy alias)
 
 AGENTS.md
